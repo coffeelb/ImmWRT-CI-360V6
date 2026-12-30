@@ -61,3 +61,10 @@ if grep -q '^define Package/weechat-minimal$' "$FEEDS_PATH/packages/net/weechat/
 		's/ +weechat / +!PACKAGE_weechat-full:weechat-minimal +PACKAGE_weechat-full:weechat-full /g' \
 		"$FEEDS_PATH/luci/applications/luci-app-weechat/Makefile"
 fi
+
+# IPQ60xx 默认调频策略改回 schedutil
+if [[ "$WRT_SUBTARGET" == "ipq60xx" ]]; then
+	FIX "ipq60xx-cpufreq-governor" "$PACKAGE_PATH/kernel/mac80211/files" sed -i \
+		"s/option scaling_governor 'performance'/option scaling_governor 'schedutil'/" \
+		"$PACKAGE_PATH/kernel/mac80211/files/pbuf.uci"
+fi

@@ -1,16 +1,14 @@
-# ImmWRT-CI-RTL9617
+# ImmWRT-CI-360V6
 
 ## 支持机型
 
-所有机型均调用共用核心 [`WRT-CORE.yml`](.github/workflows/WRT-CORE.yml)，编译产物自动发布至 Releases：
+调用共用核心 [`WRT-CORE.yml`](.github/workflows/WRT-CORE.yml)，基于 [`LiBwrt/LibWrt`](https://github.com/LiBwrt/LibWrt)（`25.12-nss` 分支）编译，产物自动发布至 Releases：
 
-| Workflow | 配置文件 | 目标设备 | 机型专属包 / 硬件说明 |
+| Workflow | 配置文件 | 目标设备 | 硬件与上游说明 |
 |---|---|---|---|
-| `PT1500-H01` | `Config/PT1500-H01.txt` | 友华 PT1500-H01 (2.5G) | `youhua_pt1500_h01_2p5g`，无电话口、无 USB |
-| `PT1500-H10` | `Config/PT1500-H10.txt` | 友华 PT1500-H10 (2.5G) | `youhua_pt1500_h10_2p5g`，含 FXS 电话口 + `luci-app-rtl9617c-fxs` + `rtl9617c-fxs-h248` + `rtl9617c-fxs-sip`（无 USB） |
-| `PT1570-H10-CT` | `Config/PT1570-H10-CT.txt` | 友华 PT1570-H10-CT (2.5G) | `youhua_pt1570_h10_ct_2p5g`，Wi-Fi 6 (`rtw89` + WFO) + FXS 电话口（含 `rtl9617c-fxs-h248` + `rtl9617c-fxs-sip`）+ USB 3.0（含 `kmod-usb-net-{rndis,cdc-ncm,cdc-eem}`） |
+| `360V6` | `Config/360V6.txt` | QIHOO 360V6 | `qihoo_360v6`（`qualcommax/ipq60xx`），IPQ6000/6018、512MB RAM、`ipq-wifi-qihoo_360v6`，Linux 6.12 + NSS 硬件卸载（默认 `NSS 11.4`） |
 
-> 上游 `target/linux/taurus/image/Makefile` 的 `DEVICE_PACKAGES` 会自动按机型并入 `omcproxy`、`rtl9617c-pon-control`、`rtl9617c-pe-offload`，以及对应机型的 `wpad-mbedtls` / `rtw89` / `wfo` 和 `audio-support` / `kmod-rtl9617c-fxs` / `rtl9617c-fxs-tools`。
+> 上游 `target/linux/qualcommax/Makefile` 与 `target/linux/qualcommax/ipq60xx/target.mk` 的 `DEFAULT_PACKAGES` 会自动并入 NSS 相关内核模块、`ath11k-firmware-ipq6018`、`nss-firmware-ipq60xx` 与 `wpad-openssl`，设备定义自动并入 `ipq-wifi-qihoo_360v6`；`Config/360V6.txt` 默认关闭 `CONFIG_TARGET_ROOTFS_INITRAMFS` 与 `CONFIG_PACKAGE_luci-app-cpufreq`。
 
 ---
 
@@ -23,16 +21,15 @@
 | 登录密码 | 无（空密码） |
 | 界面主题 / 语言 | `bootstrap` / 简体中文（`zh_Hans`） |
 | 时区 | `Asia/Shanghai` |
-| CPU 默认调频 | `schedutil`，`400–1200 MHz`（`Scripts/Settings.sh` 写入首启脚本 `93-rtl9617c-cpu-default`） |
+| CPU 默认调频 | `schedutil`（`Scripts/Handles.sh` 将 `pbuf.uci` 中的 `performance` 改为 `schedutil`） |
 
 ---
 
 ## 致谢
 
 - [`VIKINGYFY/CloseWRT-CI`](https://github.com/VIKINGYFY/CloseWRT-CI) — 本仓库 CI 框架上游
-- [`crysister/rtl9617c-immortalwrt`](https://github.com/crysister/rtl9617c-immortalwrt) — RTL9617C 原生 ImmortalWrt 主树（Linux 6.18）
-- [`crysister/rtl9617c-packages`](https://github.com/crysister/rtl9617c-packages) & [`crysister/rtl9617c-toys`](https://github.com/crysister/rtl9617c-toys) — RTL9617C 全套硬件卸载、PON/PE/QoS-v2/FXS/WFO 与温度挂件
-- [`dhxdltx/Actions-OpenWrt-RTL9617C`](https://github.com/dhxdltx/Actions-OpenWrt-RTL9617C) — 部分内核模块与 `rtl9617c-fxs-h248` 配置选型参考
+- [`LiBwrt/LibWrt`](https://github.com/LiBwrt/LibWrt) — Qualcomm IPQ 系列 OpenWrt/ImmortalWrt NSS 上游源码（`25.12-nss`）
+- [`laipeng668/nss-packages`](https://github.com/laipeng668/nss-packages) — NSS 硬件卸载相关软件包
 - [`VIKINGYFY/packages`](https://github.com/VIKINGYFY/packages) — `luci-app-wolultra`
 
 ## License
